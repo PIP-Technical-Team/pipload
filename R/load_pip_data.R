@@ -1,4 +1,4 @@
-#' Set of functions to interact with PIP data.
+#' Set of functions to interact with PIP data
 #'
 #' [load_pip_data] Load data from pip repository. [find_pip_data] Finds data
 #' available. [load_pip_release_inventory] Loads pip inventory for
@@ -31,6 +31,12 @@
 #' @param where character: Either `"release"` or `"master"` indicating where to look for data. Default is `"release"`.
 #' @param version character: Specific data version to load; forwarded to `pip_read`. Default is `NULL` (latest if available).
 #' @param format character: Data format to read (for example, `"qs2"`). Default is `"qs2"`.
+#'
+#' @details
+#' A non-NULL `format` must match an existing artifact extension. `format = NULL`
+#' preserves the literal artifact ID, including extensionless IDs, without
+#' searching differently suffixed files. This applies to directly supplied and
+#' inventory-selected IDs.
 #'
 #' @return data.table with pip data. Note: one of `country_code` or `id_name` must be provided.
 #' @export
@@ -82,7 +88,8 @@ load_pip_data <- function(
 
   # When id name is defined   ------
   if (!is.null(id_name)) {
-    id_name <- check_pip_id_name(id_name)
+    # Validate the naming pattern without replacing the caller's extension.
+    check_pip_id_name(id_name)
   } else {
     # filter   ---------
 

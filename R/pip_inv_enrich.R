@@ -103,8 +103,8 @@ expand_meta_field <- function(field_name, value, surveyid_year) {
 #' Enrich a PIP inventory with fields from per-survey metadata
 #'
 #' For each `pip_id` in `inv`, loads the corresponding metadata artifact
-#' directly from its versioned path on disk (bypassing stamp version
-#' resolution) and expands the requested fields as new columns. Only fields
+#' through public stamp catalog and exact-version APIs and expands the requested
+#' fields as new columns. Reads artifact payloads, not stamp sidecars. Only fields
 #' in the whitelist are accepted; see `fields` below.
 #'
 #' This function is called automatically by [load_pip_release_inventory()] and
@@ -118,7 +118,7 @@ expand_meta_field <- function(field_name, value, surveyid_year) {
 #'   an informative error.
 #'
 #'   If a `version_id_metadata` column is present, the exact versioned artifact
-#'   is read (`path_metadata/versions/<version_id>/artifact`). Rows where
+#'   is read through [stamp::st_load_version()]. Rows where
 #'   `version_id_metadata` is `NA` have no saved metadata and receive `NA` for
 #'   all requested fields.
 #'
@@ -133,28 +133,37 @@ expand_meta_field <- function(field_name, value, surveyid_year) {
 #'   `"aux_data_levels"`, `"distribution_type"`
 #'
 #'   **Vector fields** (expand into multiple wide columns):
-#'   - `"cpi"` — columns named `cpi_<YYYY>_<area>` (e.g. `cpi_2005_rural`)
-#'   - `"ppp"` — columns use existing names as-is (e.g. `ppp_2011_02_02_national`)
-#'   - `"pop"`, `"gdp"`, `"pce"` — columns named `<field>_<area>` when the
+#'   - `"cpi"`: columns named `cpi_<YYYY>_<area>` (e.g. `cpi_2005_rural`)
+#'   - `"ppp"`: columns use existing names as-is (e.g. `ppp_2011_02_02_national`)
+#'   - `"pop"`, `"gdp"`, `"pce"`: columns named `<field>_<area>` when the
 #'     embedded year matches `surveyid_year` (e.g. `pop_rural`); when the year
 #'     differs, the full element name is kept (`pop_2019_national`) and a
 #'     `<field>_year` column is added.
 #'
 #' @return A `data.table` identical to the input `inv` with the requested
 #'   columns appended. The number of rows is unchanged. Vector fields may add many columns (up to one per
-#'   unique area × year combination across all surveys); surveys lacking a
+#'   unique area and year combination across all surveys); surveys lacking a
 #'   particular element receive `NA`.
 #'
 #' @note
 #' When `version_id_metadata` is `NA` for a survey, it means no metadata
 #' artifact was saved for it during the pipeline run. This is unexpected and
-#' should be investigated — check the pipeline output for that `pip_id` to
+#' should be investigated; check the pipeline output for that `pip_id` to
 #' understand why it was not produced.
 #'
 #' @details
-#' **Fast path**: metadata is read directly via `qs2::qs_read()` using the
-#' versioned file path from the inventory, avoiding stamp's per-artifact
-#' version resolution overhead (~5ms/file vs ~90ms/file).
+#' **Pinned reads**: [stamp::st_versions()] checks catalog membership before
+#' [stamp::st_load_version()] reads the exact payload, using the longest matching
+#' registered alias root. No latest fallback or private storage paths are used.
+#' Malformed pins and clean catalog absence warn and yield NA without a payload
+#' read. A catalog error/warning or invalid/duplicate matching row is unknown,
+#' not clean absence. Failed exact loads are catalog-present but unreadable.
+#' If no row is readable and any row is unreadable or unknown, aborts with
+#' `pip_inv_enrich_layout_error`; otherwise readable rows are enriched and
+#' failures yield NA. Thus a catalogued but physically missing payload can
+#' trigger the aggregate error. An empty catalog cannot certify absence of
+#' orphaned physical files. Legacy payload recovery remains stamp-owned and
+#' does not certify sidecar or execution proof.
 #'
 #' **No overwrite**: fields found as existing columns in `inv` are skipped
 #' with an informational message. To force refresh, remove the columns first.
@@ -216,22 +225,11 @@ pip_inv_enrich <- function(inv, fields = character(0)) {
     }
   }
 
+  if (nrow(inv) == 0L) {
+    return(inv)
+  }
   has_version_col <- "version_id_metadata" %in% names(inv)
-
-  # Build versioned file paths: path_metadata/versions/version_id/artifact.
-  # Rows with NA version_id_metadata have no metadata → path stays NA.
-  if (has_version_col) {
-    paths <- ifelse(
-      is.na(inv$version_id_metadata),
-      NA_character_,
-      as.character(fs::path(
-        inv$path_metadata,
-        "versions",
-        inv$version_id_metadata,
-        "artifact"
-      ))
-    )
-  } else {
+  if (!has_version_col) {
     cli::cli_warn(
       c(
         "Inventory lacks {.col version_id_metadata}; all enrichment fields will be NA.",
@@ -239,15 +237,98 @@ pip_inv_enrich <- function(inv, fields = character(0)) {
       ),
       class = c("pip_inv_enrich_no_version_col", "pipwrn")
     )
-    paths <- rep(NA_character_, nrow(inv))
   }
 
-  # Bulk-read metadata files directly (fast path: no stamp version resolution)
-  metas <- lapply(paths, \(p) {
-    if (is.na(p)) {
+  aliases <- NULL
+  alias_roots <- NULL
+  unreadable_or_unknown <- logical(nrow(inv))
+  metas <- lapply(seq_len(nrow(inv)), function(i) {
+    if (!has_version_col) {
       return(NULL)
     }
-    tryCatch(qs2::qs_read(p), error = \(e) {
+    pin <- inv$version_id_metadata[i]
+    if (is.character(pin) && length(pin) == 1L && is.na(pin)) {
+      return(NULL)
+    }
+    if (!.pipload_exact_pin(pin)) {
+      cli::cli_warn(
+        "Invalid exact metadata version ID in inventory row {i}; not reading metadata.",
+        class = c("pip_inv_enrich_read_error", "pipwrn")
+      )
+      return(NULL)
+    }
+    unreadable_or_unknown[[i]] <<- TRUE
+    p <- inv$path_metadata[i]
+    tryCatch({
+      if (!is.character(p) || length(p) != 1L || is.na(p) ||
+          !nzchar(trimws(p))) {
+        cli::cli_abort("Metadata path must be a nonempty character scalar.")
+      }
+      alias <- NULL
+      if (fs::is_absolute_path(p)) {
+        if (is.null(aliases)) {
+          aliases <<- stamp::st_alias_list()
+          alias_roots <<- sub("/+$", "", as.character(fs::path_norm(aliases$root)))
+          if (.Platform$OS.type == "windows") alias_roots <<- tolower(alias_roots)
+        }
+        path_key <- as.character(fs::path_norm(p))
+        if (.Platform$OS.type == "windows") path_key <- tolower(path_key)
+        candidates <- which(!is.na(alias_roots) &
+          (path_key == alias_roots | startsWith(path_key, paste0(alias_roots, "/"))))
+        if (length(candidates)) {
+          candidates <- candidates[nchar(alias_roots[candidates]) ==
+            max(nchar(alias_roots[candidates]))]
+          if (length(unique(aliases$stamp_path[candidates])) != 1L) {
+            cli::cli_abort("Metadata path has ambiguous registered catalog roots.")
+          }
+          alias <- sort(aliases$alias[candidates])[[1L]]
+        }
+      }
+      versions <- tryCatch(stamp::st_versions(p, alias = alias),
+        warning = function(w) cli::cli_abort(conditionMessage(w)))
+      if (!is.data.frame(versions)) {
+        cli::cli_abort("Metadata catalog lookup did not return a table.")
+      }
+      if (nrow(versions) == 0L) {
+        matches <- integer()
+      } else {
+        required <- c("artifact_id", "version_id", "content_hash", "code_hash",
+          "created_at", "size_bytes", "sidecar_format")
+        if (!all(required %in% names(versions)) ||
+            !is.character(versions$version_id) || anyNA(versions$version_id)) {
+          cli::cli_abort("Metadata catalog version records are invalid.")
+        }
+        matches <- which(versions$version_id == pin)
+      }
+      if (!length(matches)) {
+        unreadable_or_unknown[[i]] <<- FALSE
+        cli::cli_warn(
+          "No catalog entry for exact metadata version {.val {pin}} in {.path {p}}.",
+          class = c("pip_inv_enrich_read_error", "pipwrn")
+        )
+        return(NULL)
+      }
+      if (length(matches) != 1L) {
+        cli::cli_abort("Metadata catalog contains duplicate matching version records.")
+      }
+      record <- as.list(versions[matches, ])
+      if (!is.character(record$artifact_id) || is.na(record$artifact_id) ||
+          !nzchar(record$artifact_id) || !is.character(record$content_hash) ||
+          is.na(record$content_hash) || !nzchar(trimws(record$content_hash)) ||
+          !is.character(record$code_hash) || !is.character(record$created_at) ||
+          is.na(record$created_at) || !nzchar(record$created_at) ||
+          !is.numeric(record$size_bytes) || !is.finite(record$size_bytes) ||
+          record$size_bytes < 0 || !is.character(record$sidecar_format) ||
+          is.na(record$sidecar_format) ||
+          !record$sidecar_format %in% c("json", "qs2", "both", "none")) {
+        cli::cli_abort("Matching metadata catalog record is invalid.")
+      }
+      meta <- stamp::st_load_version(p, version_id = pin, alias = alias,
+        verbose = FALSE)
+      if (!is.list(meta)) cli::cli_abort("Metadata payload must be a list.")
+      unreadable_or_unknown[[i]] <<- FALSE
+      return(meta)
+    }, error = function(e) {
       cli::cli_warn(
         c(
           "!" = "Could not read metadata: {.path {p}}",
@@ -259,33 +340,14 @@ pip_inv_enrich <- function(inv, fields = character(0)) {
     })
   })
 
-  # Defensive check: if non-NA paths exist but all reads failed, the
-  # P2.6: Detect layout issues.  Only abort when a path EXISTS on disk
-  # but could not be read — that indicates a stamp layout change.  Individual
-  # missing artifacts (file simply not there) are normal; those are reported
-  # by the per-file pip_inv_enrich_read_error warning and produce NA rows.
-  non_na_paths <- sum(!is.na(paths))
-  if (non_na_paths > 0L) {
-    extant_idx <- which(!is.na(paths) & file.exists(paths))
-    if (
-      length(extant_idx) > 0L &&
-        !any(vapply(metas[extant_idx], Negate(is.null), logical(1L)))
-    ) {
-      example_path <- paths[[extant_idx[[1L]]]]
-      cli::cli_abort(
-        c(
-          "x" = "{length(extant_idx)} metadata file{?s} found on disk but none could be read.",
-          "i" = "Example path: {.path {example_path}}",
-          "i" = "Check that the stamp artifact layout has not changed."
-        ),
-        class = c("pip_inv_enrich_layout_error", "piperr")
-      )
-    }
+  if (any(unreadable_or_unknown) &&
+      !any(vapply(metas, Negate(is.null), logical(1L)))) {
+    cli::cli_abort(
+      c("x" = "No metadata payload is readable; at least one catalog lookup or exact read failed.",
+        "i" = "Check the producer catalog, exact pins and metadata artifacts."),
+      class = c("pip_inv_enrich_layout_error", "piperr")
+    )
   }
-
-  # Add a row index so the join key is always unique (pip_id may repeat
-  # across reporting levels).
-  inv[, .row_id := .I]
 
   # For each row, expand requested fields into named list of columns
   field_rows <- lapply(seq_len(nrow(inv)), \(i) {
@@ -352,31 +414,11 @@ pip_inv_enrich <- function(inv, fields = character(0)) {
     }
   }
 
-  # Remove any pre-existing expanded columns for requested fields from prior
-  # enrichment runs.  Use "^<field>_" (trailing underscore) to avoid accidentally
-  # deleting sibling scalar columns that share the field name as a prefix
-  # (e.g. "^pop_" leaves "pop_data_level" untouched).
-  inv_names <- names(inv)
-  for (field in fields) {
-    existing <- grep(paste0("^", field, "_"), inv_names, value = TRUE)
-    if (length(existing) > 0L) {
-      inv[, (existing) := NULL]
-    }
+  # field_rows has exactly the input row order; no key or temporary input
+  # column is needed, even when pip_id repeats or the caller owns .row_id.
+  result <- data.table::copy(inv)
+  for (column in setdiff(enriched_cols, names(inv))) {
+    data.table::set(result, j = column, value = field_dt[[column]])
   }
-
-  # Left join enrichment columns back onto inventory using the unique row index
-  # (pip_id alone is not unique when the same survey appears at multiple
-  # reporting levels).  Drop pip_id from the right-hand table before joining.
-  field_dt_join <- field_dt[, !c("pip_id"), with = FALSE]
-  inv <- joyn::left_join(
-    inv,
-    field_dt_join,
-    by = ".row_id",
-    relationship = "one-to-one",
-    reportvar = FALSE,
-    verbose = FALSE
-  )
-  inv[, .row_id := NULL]
-
-  return(inv)
+  return(result)
 }

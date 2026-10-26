@@ -6,7 +6,7 @@
 \alias{load_pip_release_inventory}
 \alias{load_pip_master_inventory}
 \alias{check_pip_id_name}
-\title{Set of functions to interact with PIP data.}
+\title{Set of functions to interact with PIP data}
 \usage{
 load_pip_data(
   country_code = NULL,
@@ -124,6 +124,11 @@ for corresponding release. \link{check_pip_id_name} checks that pip id_name is
 correct (INTERNAL)
 }
 \details{
+A non-NULL \code{format} must match an existing artifact extension. \code{format = NULL}
+preserves the literal artifact ID, including extensionless IDs, without
+searching differently suffixed files. This applies to directly supplied and
+inventory-selected IDs.
+
 \strong{where} specifies \emph{where} to find data. It could be at the release level or at the master level. Release refers to the surveys specified in the Price Framework data of each release. Master refers to all the pip cleaned data
 }
 \examples{

@@ -2,14 +2,15 @@
 % Please edit documentation in R/pip_read-write.R
 \name{pip_read}
 \alias{pip_read}
-\title{Read a versioned artifact (wrapper around {stamp})}
+\title{Read a versioned artifact (wrapper around stamp)}
 \usage{
 pip_read(
   id,
   format = "qs2",
   version = NULL,
   alias = NULL,
-  verbose = getOption("pipload.verbose")
+  verbose = getOption("pipload.verbose"),
+  metadata_only = FALSE
 )
 }
 \arguments{
@@ -22,22 +23,30 @@ Must match the extension of the stored artifact.}
 \item{version}{An integer or a quoted directive. Retrieve a specific version
 of an artifact. See details in the function body for supported directives.}
 
-\item{alias}{Optional character. Passed to {stamp} functions (\code{st_versions},
+\item{alias}{Optional character. Passed to \code{stamp} functions (\code{st_versions},
 \code{st_load}) to specify the stamp root; forwarded as-is. \code{NULL} (default)
 means use the default stamp root.}
 
 \item{verbose}{Logical. Whether to print status messages (informational only).}
+
+\item{metadata_only}{Logical. Read only the sidecar for an exact character
+version ID. Requires a nonempty immutable pin; never loads artifact data or
+falls back to current metadata. Default is \code{FALSE}.}
 }
 \value{
 The loaded R object (the artifact content), or a \code{data.table} of
-available versions when \code{version = "available"}.
+available versions when \code{version = "available"}. With \code{metadata_only = TRUE},
+the sidecar list returned by \code{\link[stamp:st_read_sidecar]{stamp::st_read_sidecar()}}.
 }
 \description{
 Load a versioned artifact previously saved with \code{pip_write()}.
-This function delegates to the {stamp} package for version discovery and
+This function delegates to the \code{stamp} package for version discovery and
 loading, while providing a small convenient API for the package.
 }
 \details{
+\code{format = NULL} preserves the literal path and delegates format selection
+to stamp; it never searches for differently suffixed artifacts.
+
 The \code{version} argument supports the following behaviours:
 \itemize{
 \item \code{NULL} (default): loads the most recent version available.

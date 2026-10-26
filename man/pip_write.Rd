@@ -2,7 +2,7 @@
 % Please edit documentation in R/pip_read-write.R
 \name{pip_write}
 \alias{pip_write}
-\title{Save an R object as a versioned artifact (wrapper around {stamp})}
+\title{Save an R object as a versioned artifact (wrapper around stamp)}
 \usage{
 pip_write(
   x,
@@ -23,12 +23,11 @@ pip_write(
 Can include directory structure; format extension is optional.}
 
 \item{format}{Character. Format for serialization (\code{"qs2"}, \code{"rds"}, \code{"csv"}, \code{"fst"}, \code{"json"}).
-If \code{NULL}, the format is inferred from the file extension or {stamp}'s defaults.}
+If \code{NULL}, the format is inferred from the file extension or stamp's defaults.}
 
 \item{metadata}{Named list of additional metadata to store with the artifact.}
 
-\item{code}{Optional function, expression, or character. Its hash is stored with the artifact.
-If \code{FALSE} (default), a new version is written only when the content or code has changed.}
+\item{code}{Optional function, expression, or character. Its hash is stored with the artifact.}
 
 \item{alias}{Optional character. Passed to \code{stamp::st_save()} to specify the stamp root
 when saving; forwarded as-is. \code{NULL} (default) means use the default stamp root.}
@@ -40,15 +39,23 @@ when saving; forwarded as-is. \code{NULL} (default) means use the default stamp 
 \item{...}{Additional arguments forwarded to \code{\link[stamp:st_save]{stamp::st_save()}}.}
 }
 \value{
-Invisibly, the list returned by \code{\link[stamp:st_save]{stamp::st_save()}} including \code{path}, \code{metadata},
-and \code{version_id}.
+Invisibly, the unmodified result from \code{\link[stamp:st_save]{stamp::st_save()}}. New saves
+include \code{path}, \code{metadata}, and \code{version_id}; unchanged saves can instead
+include \code{path}, \code{skipped}, \code{reason}, and the retained \code{version_id}. A save
+return is not an execution receipt.
 }
 \description{
-Save an R object to a versioned artifact using the {stamp} package.
+Save an R object to a versioned artifact using the \code{stamp} package.
 This wrapper provides a minimal, package-consistent API while forwarding
-the heavy lifting (file layout, metadata, version ids) to {stamp}.
+the heavy lifting (file layout, metadata, version ids) to \code{stamp}.
 }
 \details{
+Modern \code{parents}, \code{request}, and \code{semantic_schema} arguments pass through
+\code{...} unchanged. Stamp validates the caller-supplied component fingerprints,
+semantic schema, and parent pins. This wrapper does not publish execution
+success or own currentness decisions. Genuine receipts are produced by
+\code{\link[stamp:st_rebuild]{stamp::st_rebuild()}} and inspected with \code{\link[stamp:st_execution_info]{stamp::st_execution_info()}}.
+
 \code{pip_write()} intentionally does not initialize stamp roots. Callers should
 call \code{stamp::st_init(dir, alias = ...)} prior to saving if they wish to use
 a specific alias root. This keeps initialization explicit and avoids

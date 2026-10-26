@@ -1,17 +1,52 @@
-# Helper: write a metadata list to a stamp-layout temp path and return an inv
-# data.table row pointing at it.
-make_inv_with_meta <- function(pip_id, meta, dir) {
-  vid <- "abc123"
-  artifact_dir <- fs::path(dir, "versions", vid)
-  fs::dir_create(artifact_dir)
-  artifact_path <- fs::path(artifact_dir, "artifact")
-  qs2::qs_save(meta, artifact_path)
+# Keep stores available for their unique aliases: stamp has no public removal API.
+enrich_tempdir <- function(envir = parent.frame()) {
+  parent <- Sys.getenv("PIPLOAD_TEST_STORE_ROOT", unset = tempdir())
+  stopifnot(length(parent) == 1L, nzchar(parent), dir.exists(parent),
+    fs::is_absolute_path(parent))
+  parts <- strsplit(gsub("\\\\", "/", parent), "/", fixed = TRUE)[[1L]]
+  stopifnot(!any(parts %in% c(".", "..")))
+  cursor <- parent
+  repeat {
+    target <- Sys.readlink(cursor)
+    if (isTRUE(fs::is_link(cursor)) ||
+        (length(target) == 1L && !is.na(target) && nzchar(target))) {
+      stop("Linked or junction fixture ancestry is forbidden")
+    }
+    ancestor <- dirname(cursor)
+    if (identical(ancestor, cursor)) break
+    cursor <- ancestor
+  }
+  parent <- as.character(fs::path_real(parent))
+  dir <- tempfile(paste0("enrich-", Sys.getpid(), "-"), tmpdir = parent)
+  stopifnot(!file.exists(dir), dir.create(dir))
+  stopifnot(!isTRUE(fs::is_link(dir)))
+  dir <- as.character(fs::path_real(dir))
+  approved <- paste0(sub("/+$", "", parent), "/")
+  if (.Platform$OS.type == "windows") {
+    stopifnot(startsWith(tolower(dir), tolower(approved)))
+  } else {
+    stopifnot(startsWith(dir, approved))
+  }
 
-  data.table::data.table(
+  old <- stamp::st_opts(.get = TRUE)
+  withr::defer(do.call(stamp::st_opts, old), envir = envir)
+  stamp::st_opts(versioning = "content", retain_versions = Inf,
+    default_format = "qs2", meta_format = "both")
+  stamp::st_init(root = dir, alias = paste0("pipload-", basename(dir)),
+    verbose = FALSE)
+  return(dir)
+}
+
+# Save the legacy metadata list as artifact data, not as a stamp sidecar.
+make_inv_with_meta <- function(pip_id, meta, dir) {
+  saved <- stamp::st_save(meta, fs::path(dir, "metadata.qs2"), format = "qs2",
+    alias = paste0("pipload-", basename(dir)), verbose = FALSE)
+
+  return(data.table::data.table(
     pip_id = pip_id,
-    path_metadata = dir,
-    version_id_metadata = vid
-  )
+    path_metadata = saved$path,
+    version_id_metadata = saved$version_id
+  ))
 }
 
 # ---------------------------------------------------------------------------
@@ -64,7 +99,7 @@ test_that("pip_inv_enrich skips fields already in inv with inform", {
 # ---------------------------------------------------------------------------
 
 test_that("pip_inv_enrich extracts scalar field from temp metadata", {
-  dir <- withr::local_tempdir()
+  dir <- enrich_tempdir()
   meta <- list(
     surveyid_year = 2022,
     reporting_level = "2",
@@ -78,8 +113,8 @@ test_that("pip_inv_enrich extracts scalar field from temp metadata", {
 })
 
 test_that("pip_inv_enrich extracts multiple scalar fields at once", {
-  dir1 <- withr::local_tempdir()
-  dir2 <- withr::local_tempdir()
+  dir1 <- enrich_tempdir()
+  dir2 <- enrich_tempdir()
   meta1 <- list(
     surveyid_year = 2022,
     reporting_level = "1",
@@ -122,13 +157,14 @@ test_that("pip_inv_enrich gives NA when version_id_metadata is NA", {
 })
 
 test_that("pip_inv_enrich gives NA when artifact file is missing", {
+  dir <- enrich_tempdir()
   inv <- data.table::data.table(
     pip_id = "BOL_2022_EH_INC_ALL",
-    path_metadata = withr::local_tempdir(),
-    version_id_metadata = "no_such_version"
+    path_metadata = as.character(fs::path(dir, "metadata.qs2")),
+    version_id_metadata = "unavailable-enrichment-pin"
   )
-  # artifact path does not exist → qs_read fails → per-file read_error warning,
-  # then aggregate missing_meta warning.
+  # Initialized empty store: the exact pin is cleanly absent from its catalog.
+  # Preserve the per-file read_error and aggregate missing_meta warnings.
   expect_warning(
     expect_warning(
       result <- pip_inv_enrich(inv, fields = "reporting_level"),
@@ -144,7 +180,7 @@ test_that("pip_inv_enrich gives NA when artifact file is missing", {
 # ---------------------------------------------------------------------------
 
 test_that("cpi field expands to cpi_YYYY_area columns", {
-  dir <- withr::local_tempdir()
+  dir <- enrich_tempdir()
   meta <- list(
     surveyid_year = 2022,
     cpi = c(`2005_rural` = 1.1, `2011_urban` = 0.9)
@@ -163,7 +199,7 @@ test_that("cpi field expands to cpi_YYYY_area columns", {
 # ---------------------------------------------------------------------------
 
 test_that("ppp field uses existing names without doubling prefix", {
-  dir <- withr::local_tempdir()
+  dir <- enrich_tempdir()
   meta <- list(
     surveyid_year = 2022,
     ppp = c(`ppp_2011_02_02_national` = 3.697, `ppp_2017_01_02_rural` = 3.495)
@@ -183,7 +219,7 @@ test_that("ppp field uses existing names without doubling prefix", {
 # ---------------------------------------------------------------------------
 
 test_that("pop strips year when it matches surveyid_year", {
-  dir <- withr::local_tempdir()
+  dir <- enrich_tempdir()
   meta <- list(
     surveyid_year = 2022,
     pop = c(`2022_rural` = 514e6, `2022_national` = 1412e6)
@@ -198,7 +234,7 @@ test_that("pop strips year when it matches surveyid_year", {
 })
 
 test_that("pop keeps full name and adds pop_year when year mismatches", {
-  dir <- withr::local_tempdir()
+  dir <- enrich_tempdir()
   meta <- list(
     surveyid_year = 2022,
     pop = c(`2019_national` = 1000e6)
@@ -216,8 +252,8 @@ test_that("pop keeps full name and adds pop_year when year mismatches", {
 # ---------------------------------------------------------------------------
 
 test_that("two surveys with different pop areas produce union of columns with NAs", {
-  dir1 <- withr::local_tempdir()
-  dir2 <- withr::local_tempdir()
+  dir1 <- enrich_tempdir()
+  dir2 <- enrich_tempdir()
   meta1 <- list(surveyid_year = 2022,
                 pop = c(`2022_rural` = 500e6, `2022_urban` = 900e6))
   meta2 <- list(surveyid_year = 2015,
@@ -241,7 +277,7 @@ test_that("two surveys with different pop areas produce union of columns with NA
 # ---------------------------------------------------------------------------
 
 test_that("mixed scalar and vector fields work together", {
-  dir <- withr::local_tempdir()
+  dir <- enrich_tempdir()
   meta <- list(
     surveyid_year = 2022,
     reporting_level = "national",
@@ -283,7 +319,7 @@ test_that("pip_inv_enrich warns with pip_inv_enrich_no_version_col when column a
 # ---------------------------------------------------------------------------
 
 test_that("gdp strips year when it matches surveyid_year", {
-  dir <- withr::local_tempdir()
+  dir <- enrich_tempdir()
   meta <- list(
     surveyid_year = 2022,
     gdp = c(`2022_national` = 2100)
@@ -297,7 +333,7 @@ test_that("gdp strips year when it matches surveyid_year", {
 })
 
 test_that("pce keeps full name and adds pce_year when year mismatches", {
-  dir <- withr::local_tempdir()
+  dir <- enrich_tempdir()
   meta <- list(
     surveyid_year = 2022,
     pce = c(`2018_national` = 500)
@@ -318,8 +354,8 @@ test_that("no spurious raw 'cpi' column when some rows lack cpi in metadata", {
   # Row 1: has cpi data  → should produce cpi_YYYY_area columns
   # Row 2: has metadata but cpi is absent → should NOT produce a raw 'cpi' column;
   #         cpi_* columns for that row should be NA (filled by rbindlist)
-  dir1 <- withr::local_tempdir()
-  dir2 <- withr::local_tempdir()
+  dir1 <- enrich_tempdir()
+  dir2 <- enrich_tempdir()
   meta1 <- list(
     surveyid_year = 2022,
     reporting_level = "national",

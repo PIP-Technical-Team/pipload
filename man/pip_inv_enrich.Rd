@@ -14,7 +14,7 @@ inventories loaded via \code{\link[=load_pip_release_inventory]{load_pip_release
 an informative error.
 
 If a \code{version_id_metadata} column is present, the exact versioned artifact
-is read (\verb{path_metadata/versions/<version_id>/artifact}). Rows where
+is read through \code{\link[stamp:st_load_version]{stamp::st_load_version()}}. Rows where
 \code{version_id_metadata} is \code{NA} have no saved metadata and receive \code{NA} for
 all requested fields.}
 
@@ -30,9 +30,9 @@ valid fields:
 
 \strong{Vector fields} (expand into multiple wide columns):
 \itemize{
-\item \code{"cpi"} — columns named \verb{cpi_<YYYY>_<area>} (e.g. \code{cpi_2005_rural})
-\item \code{"ppp"} — columns use existing names as-is (e.g. \code{ppp_2011_02_02_national})
-\item \code{"pop"}, \code{"gdp"}, \code{"pce"} — columns named \verb{<field>_<area>} when the
+\item \code{"cpi"}: columns named \verb{cpi_<YYYY>_<area>} (e.g. \code{cpi_2005_rural})
+\item \code{"ppp"}: columns use existing names as-is (e.g. \code{ppp_2011_02_02_national})
+\item \code{"pop"}, \code{"gdp"}, \code{"pce"}: columns named \verb{<field>_<area>} when the
 embedded year matches \code{surveyid_year} (e.g. \code{pop_rural}); when the year
 differs, the full element name is kept (\code{pop_2019_national}) and a
 \verb{<field>_year} column is added.
@@ -41,13 +41,13 @@ differs, the full element name is kept (\code{pop_2019_national}) and a
 \value{
 A \code{data.table} identical to the input \code{inv} with the requested
 columns appended. The number of rows is unchanged. Vector fields may add many columns (up to one per
-unique area × year combination across all surveys); surveys lacking a
+unique area and year combination across all surveys); surveys lacking a
 particular element receive \code{NA}.
 }
 \description{
 For each \code{pip_id} in \code{inv}, loads the corresponding metadata artifact
-directly from its versioned path on disk (bypassing stamp version
-resolution) and expands the requested fields as new columns. Only fields
+through public stamp catalog and exact-version APIs and expands the requested
+fields as new columns. Reads artifact payloads, not stamp sidecars. Only fields
 in the whitelist are accepted; see \code{fields} below.
 }
 \details{
@@ -55,9 +55,18 @@ This function is called automatically by \code{\link[=load_pip_release_inventory
 \code{\link[=load_pip_master_inventory]{load_pip_master_inventory()}} when their \code{fields} argument is non-empty.
 By default no enrichment is performed.
 
-\strong{Fast path}: metadata is read directly via \code{qs2::qs_read()} using the
-versioned file path from the inventory, avoiding stamp's per-artifact
-version resolution overhead (~5ms/file vs ~90ms/file).
+\strong{Pinned reads}: \code{\link[stamp:st_versions]{stamp::st_versions()}} checks catalog membership before
+\code{\link[stamp:st_load_version]{stamp::st_load_version()}} reads the exact payload, using the longest matching
+registered alias root. No latest fallback or private storage paths are used.
+Malformed pins and clean catalog absence warn and yield NA without a payload
+read. A catalog error/warning or invalid/duplicate matching row is unknown,
+not clean absence. Failed exact loads are catalog-present but unreadable.
+If no row is readable and any row is unreadable or unknown, aborts with
+\code{pip_inv_enrich_layout_error}; otherwise readable rows are enriched and
+failures yield NA. Thus a catalogued but physically missing payload can
+trigger the aggregate error. An empty catalog cannot certify absence of
+orphaned physical files. Legacy payload recovery remains stamp-owned and
+does not certify sidecar or execution proof.
 
 \strong{No overwrite}: fields found as existing columns in \code{inv} are skipped
 with an informational message. To force refresh, remove the columns first.
@@ -65,7 +74,7 @@ with an informational message. To force refresh, remove the columns first.
 \note{
 When \code{version_id_metadata} is \code{NA} for a survey, it means no metadata
 artifact was saved for it during the pipeline run. This is unexpected and
-should be investigated — check the pipeline output for that \code{pip_id} to
+should be investigated; check the pipeline output for that \code{pip_id} to
 understand why it was not produced.
 }
 \examples{

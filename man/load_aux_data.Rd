@@ -13,15 +13,20 @@ load_aux_data(
 )
 }
 \arguments{
-\item{measure}{Character. Name of the measure to load, e.g., "cpi" or "ppp".}
+\item{measure}{Character. Name of the measure to load, e.g., "cpi" or "ppp".
+An existing extension is preserved and must match a non-NULL \code{format}.}
 
 \item{version}{Version selector. See \code{\link[=pip_read]{pip_read()}} for semantics.}
 
-\item{format}{Character. Format in which the artifact was saved (default "qs2").}
+\item{format}{Character. Format in which the artifact was saved (default "qs2").
+\code{NULL} reads the literal measure path without adding an extension or
+searching differently suffixed artifacts.}
 
 \item{verbose}{Logical. Whether to print loading messages.}
 
-\item{ppp_defaults}{Logical. If TRUE and measure == "ppp", only default PPP years are returned.}
+\item{ppp_defaults}{Logical. If TRUE, filter PPP artifacts using their
+\code{ppp_default_by_year} flag, including explicitly suffixed PPP names.
+FALSE retains all rows.}
 }
 \value{
 data.table or object saved as artifact.
