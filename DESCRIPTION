@@ -4,11 +4,15 @@ Title: Loads PIP data into memory
 Description: provides a series of tools to load into memory the PIP microdata.
     You can load and update the inventory of PIP microdata, as well as find the
     data most rencet version of each country-year-survey data point.
-Authors@R: person("R.Andres", 
-                  "Castaneda",
-                  email = "acastanedaa@worldbank.org",
-                  role = c("aut", "cre")
-                  )
+Authors@R: c(
+    person("R.Andres",
+           "Castaneda",
+           email = "acastanedaa@worldbank.org",
+           role = c("aut", "cre")),
+    person("Diana Carolina", "Garcia Rojas", role = "aut"),
+    person("Rossana", "Tatulli", role = "aut"),
+    person("Tefera Bekele", "Degefu", role = "ctb")
+    )
 License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true
