@@ -1,11 +1,75 @@
 url: https://pip-technical-team.github.io/pipload/
 template:
   bootstrap: 5
-
+  bslib:
+    primary: '#24577A'
+    navbar-bg: '#102a43'
 home:
-  title: An R package for loading PIP data
-  description: >
-    this package loads auxiliary data, welfare data, and internal PIP data
-    such as inventories.
-
-
+  title: Find and load PIP data in R
+  description: Locate surveys and inventories, then load available microdata, cache files and supporting
+    inputs into an R session.
+navbar:
+  light_switch: false
+  bg: dark
+  type: dark
+  structure:
+    left:
+    - intro
+    - reference
+    - articles
+    - news
+    - ecosystem
+    right:
+    - search
+    - github
+  components:
+    ecosystem:
+      text: PIP ecosystem
+      href: https://pip-technical-team.github.io/metapip/
+reference:
+- title: Surveys and inventories
+  contents:
+  - load_dlw_data
+  - pip_find_data
+  - pip_inventory
+  - pip_load_cache_inventory
+  - pip_load_dlw_inventory
+  - pip_load_inventory
+  - pip_update_inventory
+- title: Auxiliary tables
+  contents:
+  - aux_ids
+  - load_aux_data
+  - pip_add_aux_labels
+  - pip_load_all_aux
+  - pip_load_aux
+  - pip_merge_aux
+- title: Cache and files
+  contents:
+  - pip_find_cache
+  - pip_load_cache
+  - pip_read
+  - pip_write
+  - read_by_format
+- title: Other functions and data
+  contents:
+  - as_pip
+  - as_pipgd
+  - as_pipid
+  - as_pipmd
+  - assign_pipclass
+  - create_cond
+  - data_to_df
+  - data_to_dt
+  - find_path
+  - load_pip_deflated_data
+  - pip_create_vintage
+  - pip_find_dlw
+  - pip_inv_enrich
+  - pip_keep_pc_module
+  - pip_keep_pc_source
+  - pip_load_data
+  - pip_load_dlw
+  - pip_load_results
+  - piploadenv
+  - survey_id_to_vars
