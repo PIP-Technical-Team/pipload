@@ -38,7 +38,7 @@
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://pip-technical-team.github.io/metapip/">PIP ecosystem</a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://pip-technical-team.github.io/metapip/">MetaPIP · Ecosystem</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -74,41 +74,41 @@ the workflow on a small vector.</p>
 <span><span class="fu">stamp</span><span class="fu">::</span><span class="fu"><a href="https://randrescastaneda.github.io/stamp/reference/st_init.html" class="external-link">st_init</a></span><span class="op">(</span><span class="va">root</span>, alias <span class="op">=</span> <span class="st">"pipload_example"</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #00BB00;">✔</span> stamp initialized</span></span>
 <span><span class="co">##   alias: pipload_example</span></span>
-<span><span class="co">##   root: /tmp/RtmpuBWU1c/pipload-22026b7547b7</span></span>
-<span><span class="co">##   state: /tmp/RtmpuBWU1c/pipload-22026b7547b7/.stamp</span></span></code></pre>
+<span><span class="co">##   root: /tmp/RtmpkX302g/pipload-2041502c4d8f</span></span>
+<span><span class="co">##   state: /tmp/RtmpkX302g/pipload-2041502c4d8f/.stamp</span></span></code></pre>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">pipload</span><span class="fu">::</span><span class="fu"><a href="../reference/pip_write.html">pip_write</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, id <span class="op">=</span> <span class="st">"example"</span>, alias <span class="op">=</span> <span class="st">"pipload_example"</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## <span style="color: #00BB00;">✔</span> Saved [<span style="color: #00BB00;">qs2</span>] → <span style="color: #0000BB;">/tmp/RtmpuBWU1c/pipload-22026b7547b7/example.qs2</span> @ version</span></span>
-<span><span class="co">##   <span style="color: #00BB00;">5c89758840d9d809</span></span></span></code></pre>
+<pre><code><span><span class="co">## <span style="color: #00BB00;">✔</span> Saved [<span style="color: #00BB00;">qs2</span>] → <span style="color: #0000BB;">/tmp/RtmpkX302g/pipload-2041502c4d8f/example.qs2</span> @ version</span></span>
+<span><span class="co">##   <span style="color: #00BB00;">9865c298affa9802</span></span></span></code></pre>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">pipload</span><span class="fu">::</span><span class="fu"><a href="../reference/pip_read.html">pip_read</a></span><span class="op">(</span><span class="st">"example"</span>, alias <span class="op">=</span> <span class="st">"pipload_example"</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #00BBBB;">ℹ</span> Loading <span style="color: #0000BB;">example.qs2</span> (version = <span style="font-weight: bold;">latest</span>)</span></span></code></pre>
-<pre><code><span><span class="co">## Warning: No primary key recorded for <span style="color: #0000BB;">/tmp/RtmpuBWU1c/pipload-22026b7547b7/example.qs2</span>.</span></span>
+<pre><code><span><span class="co">## Warning: No primary key recorded for <span style="color: #0000BB;">/tmp/RtmpkX302g/pipload-2041502c4d8f/example.qs2</span>.</span></span>
 <span><span class="co">## <span style="color: #00BBBB;">ℹ</span> You can add one with `st_add_pk()`.</span></span></code></pre>
 <pre><code><span><span class="co">## <span style="color: #00BB00;">✔</span> Loaded [<span style="color: #00BB00;">qs2</span>] ←</span></span>
-<span><span class="co">## <span style="color: #0000BB;">/tmp/RtmpuBWU1c/pipload-22026b7547b7/example.qs2</span></span></span></code></pre>
+<span><span class="co">## <span style="color: #0000BB;">/tmp/RtmpkX302g/pipload-2041502c4d8f/example.qs2</span></span></span></code></pre>
 <pre><code><span><span class="co">## [1] 1 2 3 4 5</span></span></code></pre>
 <p>Save a new value under the same ID. Use
 <code>version = "available"</code> to inspect its history or
 <code>version = -1</code> to read the preceding version.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">pipload</span><span class="fu">::</span><span class="fu"><a href="../reference/pip_write.html">pip_write</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, id <span class="op">=</span> <span class="st">"example"</span>, alias <span class="op">=</span> <span class="st">"pipload_example"</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## <span style="color: #00BB00;">✔</span> Saved [<span style="color: #00BB00;">qs2</span>] → <span style="color: #0000BB;">/tmp/RtmpuBWU1c/pipload-22026b7547b7/example.qs2</span> @ version</span></span>
-<span><span class="co">##   <span style="color: #00BB00;">3b33ca365ce2b6df</span></span></span></code></pre>
+<pre><code><span><span class="co">## <span style="color: #00BB00;">✔</span> Saved [<span style="color: #00BB00;">qs2</span>] → <span style="color: #0000BB;">/tmp/RtmpkX302g/pipload-2041502c4d8f/example.qs2</span> @ version</span></span>
+<span><span class="co">##   <span style="color: #00BB00;">7ddbcff82f1c285a</span></span></span></code></pre>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">pipload</span><span class="fu">::</span><span class="fu"><a href="../reference/pip_read.html">pip_read</a></span><span class="op">(</span><span class="st">"example"</span>, version <span class="op">=</span> <span class="st">"available"</span>, alias <span class="op">=</span> <span class="st">"pipload_example"</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##          version_id      artifact_id     content_hash code_hash size_bytes</span></span>
 <span><span class="co">##              &lt;char&gt;           &lt;char&gt;           &lt;char&gt;    &lt;char&gt;      &lt;num&gt;</span></span>
-<span><span class="co">## 1: 3b33ca365ce2b6df 067a0df5470daaa4 d05c077697f1cb58      &lt;NA&gt;        158</span></span>
-<span><span class="co">## 2: 5c89758840d9d809 067a0df5470daaa4 22d3b38cda882378      &lt;NA&gt;        153</span></span>
+<span><span class="co">## 1: 7ddbcff82f1c285a 067a0df5470daaa4 d05c077697f1cb58      &lt;NA&gt;        158</span></span>
+<span><span class="co">## 2: 9865c298affa9802 067a0df5470daaa4 22d3b38cda882378      &lt;NA&gt;        153</span></span>
 <span><span class="co">##                     created_at sidecar_format vintage</span></span>
 <span><span class="co">##                         &lt;char&gt;         &lt;char&gt;   &lt;num&gt;</span></span>
-<span><span class="co">## 1: 2026-12-09T02:09:21.602410Z           json       0</span></span>
-<span><span class="co">## 2: 2026-12-09T02:09:21.411641Z           json      -1</span></span></code></pre>
+<span><span class="co">## 1: 2026-12-09T15:28:13.140460Z           json       0</span></span>
+<span><span class="co">## 2: 2026-12-09T15:28:12.956952Z           json      -1</span></span></code></pre>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">pipload</span><span class="fu">::</span><span class="fu"><a href="../reference/pip_read.html">pip_read</a></span><span class="op">(</span><span class="st">"example"</span>, version <span class="op">=</span> <span class="op">-</span><span class="fl">1</span>, alias <span class="op">=</span> <span class="st">"pipload_example"</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #00BBBB;">ℹ</span> Loading <span style="color: #0000BB;">example.qs2</span> (version = <span style="font-weight: bold;">-1</span>)</span></span>
-<span><span class="co">## <span style="color: #00BB00;">✔</span> Loaded ← <span style="color: #00BB00;">example.qs2</span> @ <span style="color: #00BB00;">5c89758840d9d809</span> [<span style="color: #00BB00;">qs2</span>]</span></span></code></pre>
+<span><span class="co">## <span style="color: #00BB00;">✔</span> Loaded ← <span style="color: #00BB00;">example.qs2</span> @ <span style="color: #00BB00;">9865c298affa9802</span> [<span style="color: #00BB00;">qs2</span>]</span></span></code></pre>
 <pre><code><span><span class="co">## [1] 1 2 3 4 5</span></span></code></pre>
   </main>
 </div>
