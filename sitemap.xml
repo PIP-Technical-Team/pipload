@@ -1,126 +1,58 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/404.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/LICENSE-text.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/articles/global-variables.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/articles/index.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/authors.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/index.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/news/index.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/add_gls_to_env.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/as_pip.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/as_pipgd.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/as_pipid.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/as_pipmd.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/assign_pipclass.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/check_and_create.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/create_cond.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/create_dir.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/create_vintage.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/data_to_df.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/data_to_dt.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/index.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/pip_add_aux_labels.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/pip_create_globals.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/pip_find_cache.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/pip_find_data.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/pip_find_dlw.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/pip_inventory.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/pip_keep_pc_module.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/pip_keep_pc_source.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/pip_load_all_aux.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/pip_load_aux.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/pip_load_cache.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/pip_load_cache_inventory.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/pip_load_data.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/pip_load_dlw.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/pip_load_dlw_inventory.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/pip_load_inventory.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/pip_load_results.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/pip_update_inventory.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/pipload-package.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/read_by_format.html</loc>
-  </url>
-  <url>
-    <loc>https://pip-technical-team.github.io/pipload/reference/survey_id_to_vars.html</loc>
-  </url>
+<urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
+<url><loc>https://pip-technical-team.github.io/pipload/404.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/LICENSE-text.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/articles/global-variables.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/articles/index.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/articles/read_write_pins.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/authors.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/compound-gpid.context.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/compound-gpid.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/index.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/news/index.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/add_gls_to_env.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/as_pip.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/as_pipgd.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/as_pipid.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/as_pipmd.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/assign_pipclass.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/aux_ids.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/create_cond.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/data_to_df.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/data_to_dt.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/find_path.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/index.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/load_aux_data.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/load_dlw_data.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/load_pip_data.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/load_pip_deflated_data.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/pip_add_aux_labels.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/pip_create_globals.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/pip_create_vintage.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/pip_find_cache.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/pip_find_data.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/pip_find_dlw.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/pip_inv_enrich.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/pip_inventory.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/pip_keep_pc_module.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/pip_keep_pc_source.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/pip_load_all_aux.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/pip_load_aux.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/pip_load_cache.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/pip_load_cache_inventory.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/pip_load_data.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/pip_load_dlw.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/pip_load_dlw_inventory.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/pip_load_inventory.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/pip_load_results.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/pip_merge_aux.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/pip_read.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/pip_update_inventory.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/pip_write.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/pipload-package.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/piploadenv.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/read_by_format.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/reexports.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/simpleCap.html</loc></url>
+<url><loc>https://pip-technical-team.github.io/pipload/reference/survey_id_to_vars.html</loc></url>
 </urlset>
+
