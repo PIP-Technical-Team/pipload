@@ -12,3 +12,5 @@
 ^vignettes/read_write_pins\.Rmd$
 ^\.cg-docs$
 ^LICENSE\.md$
+^AGENTS\.md$
+^CLAUDE\.md$
