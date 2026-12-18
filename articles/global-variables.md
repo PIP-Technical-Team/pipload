@@ -56,7 +56,7 @@ creates two main folders in case they don’t exist, `PIP-Data_QA` and
 work in the main PIP data folder structure. Let’s focus for now on the
 `pc_data` sub-directory inside `pip_ingestion_pipeline`. This folder has
 two other folders, `cache` and `output`. Within the latter you see a
-vintage folder 20261209 with the form `"%Y%m%d"`.
+vintage folder 20261218 with the form `"%Y%m%d"`.
 
 Since by default both input and output data are stored within the
 structure of `root_dir` directory, the value of `out_dir` is the same as
@@ -99,7 +99,7 @@ created. If it is “new”, a new folder with a name of the form “%Y%m%d”
 will be created. All the names will be coerced to lower cases.
 
 So, let’s pretend that, inside the official directory, `fake_dir1`, the
-most recent vintage of the `output` sub-directories is 20261209 .Yet,
+most recent vintage of the `output` sub-directories is 20261218 .Yet,
 you don’t want to mess up with it, so you want to create a new vintage,
 “temp_out”, and you also want to do it in a directory different to the
 official one, `fake_dir2`. In this, can do something like this.
